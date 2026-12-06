@@ -21,53 +21,85 @@ namespace Car___Bike_Reselling
         {
             InitializeComponent();
             BuildDashboardUi();
-            UiTheme.ApplyToForm(this);
+            Theme.ApplyTheme(this);
             LoadData();
         }
 
         private void BuildDashboardUi()
         {
             Text = "Franchise Admin Dashboard";
-            Size = new Size(960, 580);
+            Size = new Size(960, 600);
 
+            var headerBar = new Panel { Dock = DockStyle.Top, Height = 46, Padding = new Padding(0, 0, 0, 8) };
             lblFranchiseName = new Label
             {
+                Dock = DockStyle.Fill,
                 Text = "Franchise Dashboard",
                 Font = new Font("Segoe UI", 14F, FontStyle.Bold),
-                AutoSize = true,
-                Location = new Point(16, 12)
+                TextAlign = ContentAlignment.MiddleLeft
             };
-
-            var btnRefresh = new Button { Text = "Refresh", Size = new Size(100, 32), Location = new Point(830, 10) };
+            var btnRefresh = new Button { Text = "Refresh", Dock = DockStyle.Right, Width = 115 };
             btnRefresh.Click += (_, _) => LoadData();
+            headerBar.Controls.Add(lblFranchiseName);
+            headerBar.Controls.Add(btnRefresh);
 
-            lblStock = CreateKpi("Vehicles In Stock", 16);
-            lblPending = CreateKpi("Pending Orders", 202);
-            lblOrders = CreateKpi("Total Orders", 388);
-            lblRevenue = CreateKpi("Revenue", 574);
-            lblRating = CreateKpi("Avg Rating", 760);
-
-            var lblM = new Label { Text = "Monthly Sales", Font = new Font("Segoe UI", 10.5F, FontStyle.Bold), AutoSize = true, Location = new Point(16, 140) };
-            dgvMonthly = new DataGridView { Location = new Point(16, 165), Size = new Size(450, 355) };
-
-            var lblB = new Label { Text = "Top Selling Brands (Own Franchise)", Font = new Font("Segoe UI", 10.5F, FontStyle.Bold), AutoSize = true, Location = new Point(482, 140) };
-            dgvTopBrands = new DataGridView { Location = new Point(482, 165), Size = new Size(450, 355) };
-
-            Controls.AddRange(new Control[]
+            var kpiGrid = new TableLayoutPanel
             {
-                lblFranchiseName, btnRefresh,
-                lblStock, lblPending, lblOrders, lblRevenue, lblRating,
-                lblM, dgvMonthly, lblB, dgvTopBrands
-            });
+                Dock = DockStyle.Top,
+                Height = 86,
+                ColumnCount = 5,
+                RowCount = 1
+            };
+            for (int i = 0; i < 5; i++)
+                kpiGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 20F));
+            kpiGrid.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+
+            lblStock = CreateKpi("Vehicles In Stock");
+            lblPending = CreateKpi("Pending Orders");
+            lblOrders = CreateKpi("Total Orders");
+            lblRevenue = CreateKpi("Revenue");
+            lblRating = CreateKpi("Avg Rating");
+
+            kpiGrid.Controls.Add(lblStock, 0, 0);
+            kpiGrid.Controls.Add(lblPending, 1, 0);
+            kpiGrid.Controls.Add(lblOrders, 2, 0);
+            kpiGrid.Controls.Add(lblRevenue, 3, 0);
+            kpiGrid.Controls.Add(lblRating, 4, 0);
+
+            var chartsGrid = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                ColumnCount = 2,
+                RowCount = 2
+            };
+            chartsGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+            chartsGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+            chartsGrid.RowStyles.Add(new RowStyle(SizeType.Absolute, 32));
+            chartsGrid.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+
+            var lblM = new Label { Text = "Monthly Sales", Font = new Font("Segoe UI", 10.5F, FontStyle.Bold), Dock = DockStyle.Fill, TextAlign = ContentAlignment.BottomLeft };
+            dgvMonthly = new DataGridView { Dock = DockStyle.Fill, Margin = new Padding(0, 4, 8, 0) };
+
+            var lblB = new Label { Text = "Top Selling Brands (Own Franchise)", Font = new Font("Segoe UI", 10.5F, FontStyle.Bold), Dock = DockStyle.Fill, TextAlign = ContentAlignment.BottomLeft, Margin = new Padding(8, 0, 0, 0) };
+            dgvTopBrands = new DataGridView { Dock = DockStyle.Fill, Margin = new Padding(8, 4, 0, 0) };
+
+            chartsGrid.Controls.Add(lblM, 0, 0);
+            chartsGrid.Controls.Add(lblB, 1, 0);
+            chartsGrid.Controls.Add(dgvMonthly, 0, 1);
+            chartsGrid.Controls.Add(dgvTopBrands, 1, 1);
+
+            Controls.Add(chartsGrid);
+            Controls.Add(kpiGrid);
+            Controls.Add(headerBar);
         }
 
-        private Label CreateKpi(string title, int x)
+        private static Label CreateKpi(string title)
         {
             return new Label
             {
-                Location = new Point(x, 54),
-                Size = new Size(172, 72),
-                BorderStyle = BorderStyle.FixedSingle,
+                Dock = DockStyle.Fill,
+                Margin = new Padding(0, 0, 8, 8),
+                Tag = "kpi",
                 Font = new Font("Segoe UI", 10F, FontStyle.Bold),
                 TextAlign = ContentAlignment.MiddleCenter,
                 Text = title + "\n0"

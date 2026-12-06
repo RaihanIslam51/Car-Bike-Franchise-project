@@ -16,18 +16,35 @@ namespace Car___Bike_Reselling.Forms.Reports
         public ReportViewerForm()
         {
             BuildUi();
-            UiTheme.ApplyToForm(this);
+            Theme.ApplyTheme(this);
             LoadReport();
         }
 
         private void BuildUi()
         {
             Text = "Reports & CSV Export";
-            Size = new Size(980, 580);
+            Size = new Size(980, 600);
 
-            var lblTitle = new Label { Text = "System Reports", Font = new Font("Segoe UI", 14F, FontStyle.Bold), AutoSize = true, Location = new Point(16, 12) };
+            var lblTitle = new Label
+            {
+                Dock = DockStyle.Top,
+                Height = 40,
+                Text = "System Reports",
+                Font = new Font("Segoe UI", 14F, FontStyle.Bold),
+                TextAlign = ContentAlignment.MiddleLeft
+            };
 
-            cmbReport = new ComboBox { Location = new Point(16, 52), Size = new Size(240, 26), DropDownStyle = ComboBoxStyle.DropDownList };
+            var filterCard = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Top,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                WrapContents = true,
+                Padding = new Padding(12, 10, 12, 8),
+                Tag = "white"
+            };
+
+            cmbReport = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
             cmbReport.Items.AddRange(new object[]
             {
                 "Sales Report",
@@ -40,17 +57,29 @@ namespace Car___Bike_Reselling.Forms.Reports
                 cmbReport.Items.Add("Franchise Performance Report");
             cmbReport.SelectedIndex = 0;
 
-            dtpFrom = new DateTimePicker { Location = new Point(270, 52), Size = new Size(150, 26), Format = DateTimePickerFormat.Short, Value = DateTime.Today.AddMonths(-6) };
-            dtpTo = new DateTimePicker { Location = new Point(432, 52), Size = new Size(150, 26), Format = DateTimePickerFormat.Short, Value = DateTime.Today.AddDays(1) };
+            dtpFrom = new DateTimePicker { Format = DateTimePickerFormat.Short, Value = DateTime.Today.AddMonths(-6) };
+            dtpTo = new DateTimePicker { Format = DateTimePickerFormat.Short, Value = DateTime.Today.AddDays(1) };
 
-            var btnGenerate = new Button { Text = "Generate", Size = new Size(110, 30), Location = new Point(596, 50) };
-            var btnExport = new Button { Text = "Export CSV", Size = new Size(120, 30), Location = new Point(718, 50) };
+            filterCard.Controls.Add(Theme.CreateFieldBlock("Report Type", cmbReport, 240));
+            filterCard.Controls.Add(Theme.CreateFieldBlock("From Date", dtpFrom, 145));
+            filterCard.Controls.Add(Theme.CreateFieldBlock("To Date", dtpTo, 145));
+
+            var btnGenerate = new Button { Name = "btnGenerate", Tag = "primary", Text = "Generate", Size = new Size(130, 38), Margin = new Padding(0, 22, 10, 6) };
+            var btnExport = new Button { Text = "Export CSV", Size = new Size(140, 38), Margin = new Padding(0, 22, 0, 6) };
 
             btnGenerate.Click += (_, _) => LoadReport();
             btnExport.Click += (_, _) => ExportCsv();
+            filterCard.Controls.Add(btnGenerate);
+            filterCard.Controls.Add(btnExport);
 
-            dgv = new DataGridView { Location = new Point(16, 94), Size = new Size(948, 440) };
-            Controls.AddRange(new Control[] { lblTitle, cmbReport, dtpFrom, dtpTo, btnGenerate, btnExport, dgv });
+            var spacer = new Panel { Dock = DockStyle.Top, Height = 12 };
+
+            dgv = new DataGridView { Dock = DockStyle.Fill };
+
+            Controls.Add(dgv);
+            Controls.Add(spacer);
+            Controls.Add(filterCard);
+            Controls.Add(lblTitle);
         }
 
         private void LoadReport()

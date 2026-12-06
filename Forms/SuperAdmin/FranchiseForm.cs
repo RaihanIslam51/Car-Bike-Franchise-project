@@ -15,38 +15,63 @@ namespace Car___Bike_Reselling.Forms.SuperAdmin
         public FranchiseForm()
         {
             BuildUi();
-            UiTheme.ApplyToForm(this);
+            Theme.ApplyTheme(this);
             LoadData();
         }
 
         private void BuildUi()
         {
             Text = "Manage Franchises";
-            Size = new Size(960, 580);
+            Size = new Size(980, 600);
 
-            var lblTitle = new Label { Text = "Franchise Management", Font = new Font("Segoe UI", 14F, FontStyle.Bold), AutoSize = true, Location = new Point(16, 12) };
+            var headerBar = new Panel { Dock = DockStyle.Top, Height = 46, Padding = new Padding(0, 0, 0, 8) };
+            var lblTitle = new Label
+            {
+                Dock = DockStyle.Fill,
+                Text = "Franchise Management",
+                Font = new Font("Segoe UI", 14F, FontStyle.Bold),
+                TextAlign = ContentAlignment.MiddleLeft
+            };
+            var btnClear = new Button { Text = "New / Clear", Dock = DockStyle.Right, Width = 125 };
+            btnClear.Click += (_, _) => ClearForm();
+            headerBar.Controls.Add(lblTitle);
+            headerBar.Controls.Add(btnClear);
 
-            int y = 52;
-            txtName = AddInput("Franchise Name", 16, y, 220);
-            txtCity = AddInput("City", 250, y, 160);
-            txtPhone = AddInput("Phone", 424, y, 160);
-            txtLicense = AddInput("License No", 598, y, 160);
+            var formCard = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Top,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                WrapContents = true,
+                Padding = new Padding(14, 12, 14, 8),
+                Margin = new Padding(0, 0, 0, 12),
+                Tag = "white"
+            };
 
-            Controls.Add(new Label { Text = "Commission %", AutoSize = true, Location = new Point(772, y) });
-            numCommission = new NumericUpDown { Location = new Point(772, y + 20), Size = new Size(160, 26), DecimalPlaces = 2, Maximum = 100, Value = 5 };
-            Controls.Add(numCommission);
+            txtName = new TextBox();
+            txtCity = new TextBox();
+            txtPhone = new TextBox();
+            txtLicense = new TextBox();
+            numCommission = new NumericUpDown { DecimalPlaces = 2, Maximum = 100, Value = 5 };
+            txtAddress = new TextBox();
 
-            txtAddress = AddInput("Address", 16, y + 54, 568);
+            formCard.Controls.Add(Theme.CreateFieldBlock("Franchise Name", txtName, 210));
+            formCard.Controls.Add(Theme.CreateFieldBlock("City", txtCity, 145));
+            formCard.Controls.Add(Theme.CreateFieldBlock("Phone", txtPhone, 150));
+            formCard.Controls.Add(Theme.CreateFieldBlock("License No", txtLicense, 160));
+            formCard.Controls.Add(Theme.CreateFieldBlock("Commission %", numCommission, 130));
+            formCard.Controls.Add(Theme.CreateFieldBlock("Address", txtAddress, 440));
 
-            var btnSave = new Button { Text = "Save Franchise", Size = new Size(140, 34), Location = new Point(598, y + 68) };
-            var btnToggle = new Button { Text = "Activate / Deactivate", Size = new Size(160, 34), Location = new Point(750, y + 68) };
-            var btnClear = new Button { Text = "New / Clear", Size = new Size(110, 34), Location = new Point(822, 10) };
-
+            var btnSave = new Button { Name = "btnSave", Tag = "primary", Text = "Save Franchise", Size = new Size(155, 38), Margin = new Padding(0, 22, 10, 6) };
+            var btnToggle = new Button { Text = "Activate / Deactivate", Size = new Size(200, 38), Margin = new Padding(0, 22, 0, 6) };
             btnSave.Click += (_, _) => Save();
             btnToggle.Click += (_, _) => ToggleActive();
-            btnClear.Click += (_, _) => ClearForm();
+            formCard.Controls.Add(btnSave);
+            formCard.Controls.Add(btnToggle);
 
-            dgv = new DataGridView { Location = new Point(16, 175), Size = new Size(916, 355) };
+            var spacer = new Panel { Dock = DockStyle.Top, Height = 12 };
+
+            dgv = new DataGridView { Dock = DockStyle.Fill };
             dgv.CellClick += (_, e) =>
             {
                 if (e.RowIndex < 0) return;
@@ -60,21 +85,13 @@ namespace Car___Bike_Reselling.Forms.SuperAdmin
                 numCommission.Value = Convert.ToDecimal(row.Cells["CommissionPct"].Value);
             };
 
-            Controls.AddRange(new Control[] { lblTitle, btnSave, btnToggle, btnClear, dgv });
+            Controls.Add(dgv);
+            Controls.Add(spacer);
+            Controls.Add(formCard);
+            Controls.Add(headerBar);
         }
 
-        private TextBox AddInput(string label, int x, int y, int w)
-        {
-            Controls.Add(new Label { Text = label, AutoSize = true, Location = new Point(x, y) });
-            var tb = new TextBox { Location = new Point(x, y + 20), Size = new Size(w, 26) };
-            Controls.Add(tb);
-            return tb;
-        }
-
-        private void LoadData()
-        {
-            dgv.DataSource = _service.GetAll();
-        }
+        private void LoadData() => dgv.DataSource = _service.GetAll();
 
         private void Save()
         {

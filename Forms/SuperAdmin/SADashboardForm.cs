@@ -19,61 +19,99 @@ namespace Car___Bike_Reselling.Forms.SuperAdmin
         public SADashboardForm()
         {
             BuildUi();
-            UiTheme.ApplyToForm(this);
+            Theme.ApplyTheme(this);
             LoadDashboard();
         }
 
         private void BuildUi()
         {
             Text = "Super Admin Dashboard";
-            Size = new Size(980, 620);
+            Size = new Size(980, 640);
 
+            var headerBar = new Panel { Dock = DockStyle.Top, Height = 46, Padding = new Padding(0, 0, 0, 8) };
             var lblTitle = new Label
             {
+                Dock = DockStyle.Fill,
                 Text = "Company-Wide Overview (Super Admin)",
                 Font = new Font("Segoe UI", 14F, FontStyle.Bold),
-                AutoSize = true,
-                Location = new Point(16, 12)
+                TextAlign = ContentAlignment.MiddleLeft
             };
-
-            var btnRefresh = new Button { Text = "Refresh", Size = new Size(100, 32), Location = new Point(850, 10) };
+            var btnRefresh = new Button { Text = "Refresh", Dock = DockStyle.Right, Width = 115 };
             btnRefresh.Click += (_, _) => LoadDashboard();
+            headerBar.Controls.Add(lblTitle);
+            headerBar.Controls.Add(btnRefresh);
 
-            lblFranchises = CreateKpiBox("Active Franchises", 16);
-            lblStock = CreateKpiBox("Vehicles In Stock", 206);
-            lblOrders = CreateKpiBox("Total Orders", 396);
-            lblRevenue = CreateKpiBox("Total Revenue", 586);
-            lblRating = CreateKpiBox("Avg Rating", 776);
-
-            var lblFrPerf = new Label { Text = "Franchise Performance & Royalty", Font = new Font("Segoe UI", 10.5F, FontStyle.Bold), AutoSize = true, Location = new Point(16, 138) };
-            dgvFranchises = new DataGridView { Location = new Point(16, 162), Size = new Size(934, 175) };
-
-            var lblMon = new Label { Text = "Monthly Sales", Font = new Font("Segoe UI", 10.5F, FontStyle.Bold), AutoSize = true, Location = new Point(16, 350) };
-            dgvMonthly = new DataGridView { Location = new Point(16, 374), Size = new Size(455, 195) };
-
-            var lblTop = new Label { Text = "Top 5 Brands", Font = new Font("Segoe UI", 10.5F, FontStyle.Bold), AutoSize = true, Location = new Point(495, 350) };
-            dgvTopBrands = new DataGridView { Location = new Point(495, 374), Size = new Size(455, 195) };
-
-            Controls.AddRange(new Control[]
+            var kpiGrid = new TableLayoutPanel
             {
-                lblTitle, btnRefresh,
-                lblFranchises, lblStock, lblOrders, lblRevenue, lblRating,
-                lblFrPerf, dgvFranchises, lblMon, dgvMonthly, lblTop, dgvTopBrands
-            });
+                Dock = DockStyle.Top,
+                Height = 86,
+                ColumnCount = 5,
+                RowCount = 1,
+                Margin = new Padding(0, 0, 0, 10)
+            };
+            for (int i = 0; i < 5; i++)
+                kpiGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 20F));
+            kpiGrid.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+
+            lblFranchises = CreateKpiBox("Active Franchises");
+            lblStock = CreateKpiBox("Vehicles In Stock");
+            lblOrders = CreateKpiBox("Total Orders");
+            lblRevenue = CreateKpiBox("Total Revenue");
+            lblRating = CreateKpiBox("Avg Rating");
+
+            kpiGrid.Controls.Add(lblFranchises, 0, 0);
+            kpiGrid.Controls.Add(lblStock, 1, 0);
+            kpiGrid.Controls.Add(lblOrders, 2, 0);
+            kpiGrid.Controls.Add(lblRevenue, 3, 0);
+            kpiGrid.Controls.Add(lblRating, 4, 0);
+
+            var mainLayout = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                ColumnCount = 2,
+                RowCount = 4
+            };
+            mainLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+            mainLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+            mainLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 32));
+            mainLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 48F));
+            mainLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 32));
+            mainLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 52F));
+
+            var lblFrPerf = new Label { Text = "Franchise Performance & Royalty", Font = new Font("Segoe UI", 10.5F, FontStyle.Bold), Dock = DockStyle.Fill, TextAlign = ContentAlignment.BottomLeft };
+            dgvFranchises = new DataGridView { Dock = DockStyle.Fill, Margin = new Padding(0, 4, 0, 8) };
+
+            var lblMon = new Label { Text = "Monthly Sales", Font = new Font("Segoe UI", 10.5F, FontStyle.Bold), Dock = DockStyle.Fill, TextAlign = ContentAlignment.BottomLeft };
+            dgvMonthly = new DataGridView { Dock = DockStyle.Fill, Margin = new Padding(0, 4, 8, 0) };
+
+            var lblTop = new Label { Text = "Top 5 Brands", Font = new Font("Segoe UI", 10.5F, FontStyle.Bold), Dock = DockStyle.Fill, TextAlign = ContentAlignment.BottomLeft, Margin = new Padding(8, 0, 0, 0) };
+            dgvTopBrands = new DataGridView { Dock = DockStyle.Fill, Margin = new Padding(8, 4, 0, 0) };
+
+            mainLayout.Controls.Add(lblFrPerf, 0, 0);
+            mainLayout.SetColumnSpan(lblFrPerf, 2);
+            mainLayout.Controls.Add(dgvFranchises, 0, 1);
+            mainLayout.SetColumnSpan(dgvFranchises, 2);
+            mainLayout.Controls.Add(lblMon, 0, 2);
+            mainLayout.Controls.Add(lblTop, 1, 2);
+            mainLayout.Controls.Add(dgvMonthly, 0, 3);
+            mainLayout.Controls.Add(dgvTopBrands, 1, 3);
+
+            Controls.Add(mainLayout);
+            Controls.Add(kpiGrid);
+            Controls.Add(headerBar);
         }
 
-        private Label CreateKpiBox(string title, int x)
+        private static Label CreateKpiBox(string title)
         {
-            var lbl = new Label
+            return new Label
             {
-                Location = new Point(x, 54),
-                Size = new Size(176, 70),
-                BorderStyle = BorderStyle.FixedSingle,
+                Dock = DockStyle.Fill,
+                Margin = new Padding(0, 0, 8, 8),
+                Tag = "kpi",
                 Font = new Font("Segoe UI", 10F, FontStyle.Bold),
                 TextAlign = ContentAlignment.MiddleCenter,
                 Text = title + "\n0"
             };
-            return lbl;
         }
 
         private void LoadDashboard()

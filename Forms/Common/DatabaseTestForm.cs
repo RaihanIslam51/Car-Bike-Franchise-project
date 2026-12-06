@@ -1,4 +1,5 @@
 using Car___Bike_Reselling.DAL;
+using Car___Bike_Reselling.Helpers;
 
 namespace Car___Bike_Reselling.Forms.Common
 {
@@ -7,15 +8,15 @@ namespace Car___Bike_Reselling.Forms.Common
         public DatabaseTestForm()
         {
             InitializeComponent();
-            Helpers.UiTheme.ApplyToForm(this);
+            Theme.ApplyTheme(this);
             lblTarget.Text = DbHelper.GetConnectionTargetSummary();
         }
 
         private void btnTestConnection_Click(object? sender, EventArgs e)
         {
             btnTestConnection.Enabled = false;
-            lblStatus.ForeColor = Color.FromArgb(71, 85, 105);
-            lblStatus.Text = "Testing connection...";
+            lblStatus.ForeColor = Theme.TextDark;
+            lblStatus.Text = "Status: Testing connection...";
             txtDetails.Text = string.Empty;
             Application.DoEvents();
 
@@ -25,8 +26,8 @@ namespace Car___Bike_Reselling.Forms.Common
 
                 if (success)
                 {
-                    lblStatus.ForeColor = Color.FromArgb(22, 163, 74);
-                    lblStatus.Text = $"CONNECTED: {dbName}";
+                    lblStatus.ForeColor = Theme.Primary;
+                    lblStatus.Text = $"Status: CONNECTED ({dbName})";
                     txtDetails.Text = message;
                     MessageBox.Show(
                         message,
@@ -36,8 +37,8 @@ namespace Car___Bike_Reselling.Forms.Common
                 }
                 else
                 {
-                    lblStatus.ForeColor = Color.FromArgb(220, 38, 38);
-                    lblStatus.Text = "CONNECTION FAILED";
+                    lblStatus.ForeColor = Theme.Error;
+                    lblStatus.Text = "Status: CONNECTION FAILED";
                     txtDetails.Text = message;
                     MessageBox.Show(
                         message,

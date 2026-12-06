@@ -11,57 +11,8 @@ namespace Car___Bike_Reselling
         public Login()
         {
             InitializeComponent();
-            ApplyThreeColorTheme();
             WireEvents();
-        }
-
-        private void ApplyThreeColorTheme()
-        {
-            // Strict 3-color theme: Background White, Text Black, Header & Buttons Blue
-            BackColor = UiTheme.BackgroundColor;
-            panelLeft.BackColor = UiTheme.PrimaryBlue;
-
-            panelAccent.BackColor = UiTheme.BackgroundColor;
-            panelAccent.Location = new Point(38, 56);
-            panelAccent.Size = new Size(56, 4);
-
-            lblBrand.UseMnemonic = false;
-            lblBrand.ForeColor = UiTheme.HeaderTextColor;
-            lblBrand.BackColor = UiTheme.PrimaryBlue;
-            lblBrand.Location = new Point(34, 76);
-
-            lblTagline.UseMnemonic = false;
-            lblTagline.ForeColor = UiTheme.HeaderTextColor;
-            lblTagline.BackColor = UiTheme.PrimaryBlue;
-            lblTagline.Location = new Point(38, 184);
-
-            panelRight.BackColor = UiTheme.BackgroundColor;
-            lblTitle.ForeColor = UiTheme.TextColor;
-            lblSubtitle.ForeColor = UiTheme.TextColor;
-            lblEmail.ForeColor = UiTheme.TextColor;
-            lblPassword.ForeColor = UiTheme.TextColor;
-
-            txtEmail.BackColor = UiTheme.BackgroundColor;
-            txtEmail.ForeColor = UiTheme.TextColor;
-            txtPassword.BackColor = UiTheme.BackgroundColor;
-            txtPassword.ForeColor = UiTheme.TextColor;
-
-            panelEmailLine.BackColor = UiTheme.PrimaryBlue;
-            panelPasswordLine.BackColor = UiTheme.PrimaryBlue;
-
-            UiTheme.StyleButton(btnLogin);
-
-            // Secondary action: White background, Blue border, Black text
-            btnClear.BackColor = UiTheme.BackgroundColor;
-            btnClear.ForeColor = UiTheme.TextColor;
-            btnClear.FlatStyle = FlatStyle.Flat;
-            btnClear.FlatAppearance.BorderColor = UiTheme.PrimaryBlue;
-            btnClear.FlatAppearance.BorderSize = 1;
-            btnClear.FlatAppearance.MouseOverBackColor = UiTheme.BackgroundColor;
-
-            lnkTestDb.LinkColor = UiTheme.PrimaryBlue;
-            lnkTestDb.ActiveLinkColor = UiTheme.PrimaryBlueDark;
-            lnkTestDb.Location = new Point(60, 464);
+            Theme.ApplyTheme(this);
         }
 
         private void WireEvents()
@@ -70,55 +21,11 @@ namespace Car___Bike_Reselling
             btnClear.Click += btnClear_Click;
             AcceptButton = btnLogin;
 
-            var lnkRegister = new LinkLabel
-            {
-                Text = "New Customer? Register Here",
-                AutoSize = true,
-                Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
-                LinkColor = UiTheme.PrimaryBlue,
-                ActiveLinkColor = UiTheme.PrimaryBlueDark,
-                Location = new Point(305, 464)
-            };
             lnkRegister.LinkClicked += (_, _) =>
             {
                 using var reg = new RegisterForm();
                 reg.ShowDialog(this);
             };
-            panelRight.Controls.Add(lnkRegister);
-
-            var panelDemoDivider = new Panel
-            {
-                BackColor = UiTheme.BackgroundColor,
-                Location = new Point(38, 286),
-                Size = new Size(260, 1)
-            };
-            panelLeft.Controls.Add(panelDemoDivider);
-
-            var lblDemoTitle = new Label
-            {
-                Text = "DEMO ACCOUNTS",
-                AutoSize = true,
-                Font = new Font("Segoe UI", 9F, FontStyle.Bold),
-                ForeColor = UiTheme.HeaderTextColor,
-                BackColor = UiTheme.PrimaryBlue,
-                Location = new Point(38, 302)
-            };
-            panelLeft.Controls.Add(lblDemoTitle);
-
-            var lblDemo = new Label
-            {
-                Text =
-                    "SuperAdmin:\r\n  ceo@autohub.com  |  Admin@123\r\n\r\n" +
-                    "Franchise Admin:\r\n  karim@autohub.com  |  Admin@123\r\n  salam@autohub.com  |  Admin@123\r\n\r\n" +
-                    "Customer:\r\n  nusrat@mail.com  |  Customer@123",
-                AutoSize = true,
-                UseMnemonic = false,
-                Font = new Font("Segoe UI", 8.8F),
-                ForeColor = UiTheme.HeaderTextColor,
-                BackColor = UiTheme.PrimaryBlue,
-                Location = new Point(38, 326)
-            };
-            panelLeft.Controls.Add(lblDemo);
         }
 
         private void btnLogin_Click(object? sender, EventArgs e)

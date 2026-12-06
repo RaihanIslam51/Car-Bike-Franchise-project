@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "dgSpecHash": "eVtsKqTn1/I=",
+  "dgSpecHash": "M0dFneLmbC8=",
   "success": true,
   "projectFilePath": "C:\\Users\\Raihan\\source\\repos\\Car & Bike Reselling\\Car & Bike Reselling\\Car & Bike Reselling.csproj",
   "expectedPackageFiles": [
@@ -26,7 +26,8 @@
     "C:\\Users\\Raihan\\.nuget\\packages\\system.io.pipelines\\11.0.0\\system.io.pipelines.11.0.0.nupkg.sha512",
     "C:\\Users\\Raihan\\.nuget\\packages\\system.text.encodings.web\\11.0.0\\system.text.encodings.web.11.0.0.nupkg.sha512",
     "C:\\Users\\Raihan\\.nuget\\packages\\system.text.json\\11.0.0\\system.text.json.11.0.0.nupkg.sha512",
-    "C:\\Users\\Raihan\\.nuget\\packages\\system.threading.ratelimiting\\10.0.15\\system.threading.ratelimiting.10.0.15.nupkg.sha512"
+    "C:\\Users\\Raihan\\.nuget\\packages\\system.threading.ratelimiting\\10.0.15\\system.threading.ratelimiting.10.0.15.nupkg.sha512",
+    "C:\\Users\\Raihan\\.nuget\\packages\\winforms.datavisualization\\1.10.2\\winforms.datavisualization.1.10.2.nupkg.sha512"
   ],
   "logs": []
 }

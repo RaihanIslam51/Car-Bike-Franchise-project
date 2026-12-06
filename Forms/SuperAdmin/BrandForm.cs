@@ -14,27 +14,44 @@ namespace Car___Bike_Reselling.Forms.SuperAdmin
         public BrandForm()
         {
             BuildUi();
-            UiTheme.ApplyToForm(this);
+            Theme.ApplyTheme(this);
             LoadData();
         }
 
         private void BuildUi()
         {
             Text = "Manage Vehicle Brands";
-            Size = new Size(680, 480);
+            Size = new Size(760, 520);
 
-            var lblTitle = new Label { Text = "Vehicle Brands", Font = new Font("Segoe UI", 14F, FontStyle.Bold), AutoSize = true, Location = new Point(16, 12) };
+            var lblTitle = new Label
+            {
+                Dock = DockStyle.Top,
+                Height = 40,
+                Text = "Vehicle Brands",
+                Font = new Font("Segoe UI", 14F, FontStyle.Bold),
+                TextAlign = ContentAlignment.MiddleLeft
+            };
 
-            Controls.Add(new Label { Text = "Brand Name", AutoSize = true, Location = new Point(16, 52) });
-            txtBrandName = new TextBox { Location = new Point(16, 72), Size = new Size(220, 26) };
+            var formCard = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Top,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                WrapContents = true,
+                Padding = new Padding(14, 12, 14, 8),
+                Tag = "white"
+            };
 
-            Controls.Add(new Label { Text = "Vehicle Type", AutoSize = true, Location = new Point(250, 52) });
-            cmbType = new ComboBox { Location = new Point(250, 72), Size = new Size(130, 26), DropDownStyle = ComboBoxStyle.DropDownList };
+            txtBrandName = new TextBox();
+            cmbType = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
             cmbType.Items.AddRange(new object[] { "Car", "Bike" });
             cmbType.SelectedIndex = 0;
 
-            var btnSave = new Button { Text = "Save Brand", Size = new Size(120, 32), Location = new Point(396, 68) };
-            var btnClear = new Button { Text = "New", Size = new Size(90, 32), Location = new Point(526, 68) };
+            formCard.Controls.Add(Theme.CreateFieldBlock("Brand Name", txtBrandName, 220));
+            formCard.Controls.Add(Theme.CreateFieldBlock("Vehicle Type", cmbType, 140));
+
+            var btnSave = new Button { Name = "btnSave", Tag = "primary", Text = "Save Brand", Size = new Size(135, 38), Margin = new Padding(0, 22, 10, 6) };
+            var btnClear = new Button { Text = "New", Size = new Size(100, 38), Margin = new Padding(0, 22, 0, 6) };
 
             btnSave.Click += (_, _) =>
             {
@@ -52,7 +69,12 @@ namespace Car___Bike_Reselling.Forms.SuperAdmin
             };
             btnClear.Click += (_, _) => { _selectedId = 0; txtBrandName.Clear(); };
 
-            dgv = new DataGridView { Location = new Point(16, 118), Size = new Size(632, 310) };
+            formCard.Controls.Add(btnSave);
+            formCard.Controls.Add(btnClear);
+
+            var spacer = new Panel { Dock = DockStyle.Top, Height = 12 };
+
+            dgv = new DataGridView { Dock = DockStyle.Fill };
             dgv.CellClick += (_, e) =>
             {
                 if (e.RowIndex < 0) return;
@@ -61,7 +83,10 @@ namespace Car___Bike_Reselling.Forms.SuperAdmin
                 cmbType.SelectedItem = dgv.Rows[e.RowIndex].Cells["VehicleType"].Value?.ToString();
             };
 
-            Controls.AddRange(new Control[] { lblTitle, txtBrandName, cmbType, btnSave, btnClear, dgv });
+            Controls.Add(dgv);
+            Controls.Add(spacer);
+            Controls.Add(formCard);
+            Controls.Add(lblTitle);
         }
 
         private void LoadData() => dgv.DataSource = _service.GetAll();

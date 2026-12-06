@@ -15,37 +15,55 @@ namespace Car___Bike_Reselling.Forms.Customer
         {
             _vehicleId = vehicleId;
             BuildUi();
-            UiTheme.ApplyToForm(this);
+            Theme.ApplyTheme(this);
         }
 
         private void BuildUi()
         {
             Text = "Vehicle Details";
-            Size = new Size(760, 560);
+            ClientSize = new Size(820, 600);
+            MinimumSize = new Size(760, 560);
             StartPosition = FormStartPosition.CenterParent;
-            FormBorderStyle = FormBorderStyle.FixedDialog;
-            MaximizeBox = false;
 
-            var header = new Panel { Dock = DockStyle.Top, Height = 54, Tag = "header" };
-            var lblHeader = new Label { Text = "Vehicle Details", Font = new Font("Segoe UI", 13F, FontStyle.Bold), AutoSize = true, Location = new Point(20, 14) };
+            var header = new Panel { Dock = DockStyle.Top, Height = 58, Padding = new Padding(22, 12, 22, 12), Tag = "header" };
+            var lblHeader = new Label
+            {
+                Dock = DockStyle.Fill,
+                Text = "Vehicle Details",
+                Font = new Font("Segoe UI", 13.5F, FontStyle.Bold),
+                TextAlign = ContentAlignment.MiddleLeft
+            };
             header.Controls.Add(lblHeader);
+
+            var accentStripe = new Panel { Dock = DockStyle.Top, Height = 3, Tag = "accent" };
 
             DataTable dt = _vehicleService.GetDetails(_vehicleId);
             if (dt.Rows.Count == 0)
             {
+                Controls.Add(new Label { Text = "Vehicle not found.", Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleCenter });
+                Controls.Add(accentStripe);
                 Controls.Add(header);
-                Controls.Add(new Label { Text = "Vehicle not found.", Location = new Point(20, 80), AutoSize = true });
                 return;
             }
 
             DataRow r = dt.Rows[0];
             lblHeader.Text = $"{r["BrandName"]} {r["Model"]} ({r["ManufactureYear"]})";
 
+            var topSplit = new TableLayoutPanel
+            {
+                Dock = DockStyle.Top,
+                Height = 205,
+                ColumnCount = 2,
+                RowCount = 1,
+                Padding = new Padding(22, 16, 22, 10)
+            };
+            topSplit.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 265));
+            topSplit.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+
             var pic = new PictureBox
             {
-                Location = new Point(20, 70),
-                Size = new Size(240, 170),
-                BorderStyle = BorderStyle.FixedSingle,
+                Dock = DockStyle.Fill,
+                Margin = new Padding(0, 0, 14, 0),
                 SizeMode = PictureBoxSizeMode.Zoom
             };
             string? imgPath = r["ImageUrl"] == DBNull.Value ? null : r["ImageUrl"].ToString();
@@ -54,8 +72,7 @@ namespace Car___Bike_Reselling.Forms.Customer
 
             var txtSpecs = new TextBox
             {
-                Location = new Point(276, 70),
-                Size = new Size(448, 170),
+                Dock = DockStyle.Fill,
                 Multiline = true,
                 ReadOnly = true,
                 ScrollBars = ScrollBars.Vertical,
@@ -68,16 +85,30 @@ namespace Car___Bike_Reselling.Forms.Customer
                     $"Description: {r["Description"]}"
             };
 
-            var lblReviews = new Label { Text = "Customer Reviews", Font = new Font("Segoe UI", 10.5F, FontStyle.Bold), AutoSize = true, Location = new Point(20, 254) };
-            var dgvReviews = new DataGridView
+            topSplit.Controls.Add(pic, 0, 0);
+            topSplit.Controls.Add(txtSpecs, 1, 0);
+
+            var lblReviews = new Label
             {
-                Location = new Point(20, 280),
-                Size = new Size(704, 175),
-                DataSource = _reviewService.GetVehicleReviews(_vehicleId)
+                Dock = DockStyle.Top,
+                Height = 34,
+                Text = "Customer Reviews",
+                Font = new Font("Segoe UI", 10.5F, FontStyle.Bold),
+                Padding = new Padding(22, 4, 22, 4),
+                TextAlign = ContentAlignment.BottomLeft
             };
 
-            var btnAddCart = new Button { Text = "Add to Cart", Size = new Size(150, 36), Location = new Point(20, 470) };
-            var btnClose = new Button { Text = "Close", Size = new Size(110, 36), Location = new Point(614, 470) };
+            var reviewsContainer = new Panel { Dock = DockStyle.Fill, Padding = new Padding(22, 4, 22, 12) };
+            var dgvReviews = new DataGridView
+            {
+                Dock = DockStyle.Fill,
+                DataSource = _reviewService.GetVehicleReviews(_vehicleId)
+            };
+            reviewsContainer.Controls.Add(dgvReviews);
+
+            var bottomBar = new Panel { Dock = DockStyle.Bottom, Height = 68, Padding = new Padding(22, 14, 22, 14), Tag = "white" };
+            var btnAddCart = new Button { Name = "btnAddCart", Tag = "primary", Text = "Add to Cart", Dock = DockStyle.Left, Width = 165 };
+            var btnClose = new Button { Text = "Close", Dock = DockStyle.Right, Width = 125 };
 
             if (Session.CurrentUser?.Role != "Customer" || r["Status"].ToString() != "Available")
                 btnAddCart.Enabled = false;
@@ -89,7 +120,15 @@ namespace Car___Bike_Reselling.Forms.Customer
             };
             btnClose.Click += (_, _) => Close();
 
-            Controls.AddRange(new Control[] { header, pic, txtSpecs, lblReviews, dgvReviews, btnAddCart, btnClose });
+            bottomBar.Controls.Add(btnAddCart);
+            bottomBar.Controls.Add(btnClose);
+
+            Controls.Add(reviewsContainer);
+            Controls.Add(lblReviews);
+            Controls.Add(topSplit);
+            Controls.Add(bottomBar);
+            Controls.Add(accentStripe);
+            Controls.Add(header);
         }
     }
 }

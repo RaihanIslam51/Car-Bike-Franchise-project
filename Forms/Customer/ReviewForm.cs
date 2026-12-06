@@ -18,30 +18,61 @@ namespace Car___Bike_Reselling.Forms.Customer
             _vehicleId = vehicleId;
             _vehicleName = vehicleName;
             BuildUi();
-            UiTheme.ApplyToForm(this);
+            Theme.ApplyTheme(this);
             LoadExisting();
         }
 
         private void BuildUi()
         {
             Text = "Vehicle Review";
-            Size = new Size(460, 340);
+            ClientSize = new Size(520, 400);
             StartPosition = FormStartPosition.CenterParent;
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
+            MinimizeBox = false;
 
-            var header = new Panel { Dock = DockStyle.Top, Height = 52, Tag = "header" };
-            header.Controls.Add(new Label { Text = $"Review: {_vehicleName}", Font = new Font("Segoe UI", 12F, FontStyle.Bold), AutoSize = true, Location = new Point(16, 14) });
+            var header = new Panel { Dock = DockStyle.Top, Height = 58, Padding = new Padding(22, 12, 22, 12), Tag = "header" };
+            header.Controls.Add(new Label
+            {
+                Dock = DockStyle.Fill,
+                Text = $"Review: {_vehicleName}",
+                Font = new Font("Segoe UI", 13F, FontStyle.Bold),
+                TextAlign = ContentAlignment.MiddleLeft,
+                AutoEllipsis = true
+            });
 
-            var lblRate = new Label { Text = "Rating (1 to 5 Stars)", AutoSize = true, Location = new Point(20, 70) };
-            numRating = new NumericUpDown { Location = new Point(20, 92), Size = new Size(100, 26), Minimum = 1, Maximum = 5, Value = 5 };
+            var accentStripe = new Panel { Dock = DockStyle.Top, Height = 3, Tag = "accent" };
 
-            var lblComm = new Label { Text = "Comment (optional, max 500 chars)", AutoSize = true, Location = new Point(20, 130) };
-            txtComment = new TextBox { Location = new Point(20, 152), Size = new Size(400, 88), Multiline = true, MaxLength = 500 };
+            var body = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                FlowDirection = FlowDirection.TopDown,
+                WrapContents = false,
+                AutoScroll = true,
+                Padding = new Padding(22, 18, 22, 14)
+            };
 
-            var btnSubmit = new Button { Text = "Submit Review", Size = new Size(140, 34), Location = new Point(20, 254) };
-            var btnDelete = new Button { Text = "Delete Review", Size = new Size(130, 34), Location = new Point(170, 254) };
-            var btnClose = new Button { Text = "Close", Size = new Size(100, 34), Location = new Point(320, 254) };
+            numRating = new NumericUpDown { Minimum = 1, Maximum = 5, Value = 5 };
+            body.Controls.Add(Theme.CreateFieldBlock("Rating (1 to 5 Stars)", numRating, 180, "bg"));
+
+            var lblComm = new Label { Text = "Comment (optional, max 500 chars)", AutoSize = true, Font = new Font("Segoe UI", 9.5F, FontStyle.Bold), Margin = new Padding(0, 6, 0, 6) };
+            txtComment = new TextBox { Size = new Size(468, 110), Multiline = true, MaxLength = 500 };
+            body.Controls.Add(lblComm);
+            body.Controls.Add(txtComment);
+
+            var bottomBar = new Panel { Dock = DockStyle.Bottom, Height = 68, Padding = new Padding(22, 14, 22, 14), Tag = "white" };
+            var actionBar = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                WrapContents = false,
+                Tag = "white"
+            };
+
+            var btnSubmit = new Button { Name = "btnSubmit", Tag = "primary", Text = "Submit Review", Size = new Size(160, 40), Margin = new Padding(0, 0, 12, 0) };
+            var btnDelete = new Button { Text = "Delete Review", Size = new Size(155, 40), Margin = new Padding(0, 0, 12, 0) };
+            var btnClose = new Button { Text = "Close", Size = new Size(115, 40), Margin = new Padding(0) };
 
             btnSubmit.Click += (_, _) =>
             {
@@ -66,7 +97,14 @@ namespace Car___Bike_Reselling.Forms.Customer
             };
 
             btnClose.Click += (_, _) => Close();
-            Controls.AddRange(new Control[] { header, lblRate, numRating, lblComm, txtComment, btnSubmit, btnDelete, btnClose });
+
+            actionBar.Controls.AddRange(new Control[] { btnSubmit, btnDelete, btnClose });
+            bottomBar.Controls.Add(actionBar);
+
+            Controls.Add(body);
+            Controls.Add(bottomBar);
+            Controls.Add(accentStripe);
+            Controls.Add(header);
         }
 
         private void LoadExisting()

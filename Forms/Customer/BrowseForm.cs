@@ -19,7 +19,7 @@ namespace Car___Bike_Reselling.Forms.Customer
         public BrowseForm()
         {
             BuildUi();
-            UiTheme.ApplyToForm(this);
+            Theme.ApplyTheme(this);
             LoadBrands();
             ApplyFilters();
         }
@@ -27,36 +27,62 @@ namespace Car___Bike_Reselling.Forms.Customer
         private void BuildUi()
         {
             Text = "Browse Vehicles";
-            Size = new Size(1020, 620);
+            Size = new Size(1020, 640);
 
-            var lblTitle = new Label { Text = "Browse Available Cars & Bikes", Font = new Font("Segoe UI", 14F, FontStyle.Bold), AutoSize = true, Location = new Point(16, 10) };
+            var lblTitle = new Label
+            {
+                Dock = DockStyle.Top,
+                Height = 40,
+                Text = "Browse Available Cars & Bikes",
+                Font = new Font("Segoe UI", 14F, FontStyle.Bold),
+                TextAlign = ContentAlignment.MiddleLeft
+            };
 
-            cmbType = AddCombo("Type", 16, 46, 90, new[] { "All", "Car", "Bike" });
+            var filterCard = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Top,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                WrapContents = true,
+                Padding = new Padding(12, 10, 12, 8),
+                Tag = "white"
+            };
+
+            cmbType = CreateCombo(new[] { "All", "Car", "Bike" });
             cmbType.SelectedIndexChanged += (_, _) => LoadBrands();
-
-            Controls.Add(new Label { Text = "Brand", AutoSize = true, Location = new Point(116, 46) });
-            cmbBrand = new ComboBox { Location = new Point(116, 66), Size = new Size(120, 26), DropDownStyle = ComboBoxStyle.DropDownList };
-            Controls.Add(cmbBrand);
-
-            txtKeyword = AddText("Keyword", 246, 46, 130);
-            txtCity = AddText("City", 386, 46, 100);
-            cmbFuel = AddCombo("Fuel", 496, 46, 95, new[] { "All", "Petrol", "Octane", "Diesel", "Hybrid", "Electric", "CNG" });
-            cmbTrans = AddCombo("Transmission", 601, 46, 105, new[] { "All", "Automatic", "Manual", "CVT", "Semi-Automatic" });
-            cmbCond = AddCombo("Condition", 716, 46, 95, new[] { "All", "New", "Like New", "Good", "Used", "Fair" });
-            cmbSort = AddCombo("Sort By", 821, 46, 165, new[]
+            cmbBrand = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
+            txtKeyword = new TextBox();
+            txtCity = new TextBox();
+            cmbFuel = CreateCombo(new[] { "All", "Petrol", "Octane", "Diesel", "Hybrid", "Electric", "CNG" });
+            cmbTrans = CreateCombo(new[] { "All", "Automatic", "Manual", "CVT", "Semi-Automatic" });
+            cmbCond = CreateCombo(new[] { "All", "New", "Like New", "Good", "Used", "Fair" });
+            cmbSort = CreateCombo(new[]
             {
                 "Newest", "Price: Low to High", "Price: High to Low", "Year: Newest", "Mileage: Lowest", "Rating: Highest"
             });
 
-            numMinPrice = AddNum("Min Price", 16, 102, 120, 0, 100000000, 0);
-            numMaxPrice = AddNum("Max Price", 146, 102, 120, 0, 100000000, 0);
-            numMinYear = AddNum("Min Year", 276, 102, 85, 0, 2100, 0);
-            numMinRating = AddNum("Min Rating (0-5)", 371, 102, 100, 0, 5, 0);
+            numMinPrice = new NumericUpDown { Minimum = 0, Maximum = 100000000, Value = 0 };
+            numMaxPrice = new NumericUpDown { Minimum = 0, Maximum = 100000000, Value = 0 };
+            numMinYear = new NumericUpDown { Minimum = 0, Maximum = 2100, Value = 0 };
+            numMinRating = new NumericUpDown { Minimum = 0, Maximum = 5, Value = 0 };
 
-            var btnSearch = new Button { Text = "Apply Filters", Size = new Size(120, 32), Location = new Point(490, 118) };
-            var btnReset = new Button { Text = "Reset", Size = new Size(85, 32), Location = new Point(620, 118) };
-            var btnDetails = new Button { Text = "View Details", Size = new Size(120, 32), Location = new Point(720, 118) };
-            var btnAddCart = new Button { Text = "Add to Cart", Size = new Size(135, 32), Location = new Point(850, 118) };
+            filterCard.Controls.Add(Theme.CreateFieldBlock("Type", cmbType, 90));
+            filterCard.Controls.Add(Theme.CreateFieldBlock("Brand", cmbBrand, 125));
+            filterCard.Controls.Add(Theme.CreateFieldBlock("Keyword", txtKeyword, 130));
+            filterCard.Controls.Add(Theme.CreateFieldBlock("City", txtCity, 105));
+            filterCard.Controls.Add(Theme.CreateFieldBlock("Fuel", cmbFuel, 100));
+            filterCard.Controls.Add(Theme.CreateFieldBlock("Transmission", cmbTrans, 120));
+            filterCard.Controls.Add(Theme.CreateFieldBlock("Condition", cmbCond, 100));
+            filterCard.Controls.Add(Theme.CreateFieldBlock("Sort By", cmbSort, 165));
+            filterCard.Controls.Add(Theme.CreateFieldBlock("Min Price", numMinPrice, 115));
+            filterCard.Controls.Add(Theme.CreateFieldBlock("Max Price", numMaxPrice, 115));
+            filterCard.Controls.Add(Theme.CreateFieldBlock("Min Year", numMinYear, 90));
+            filterCard.Controls.Add(Theme.CreateFieldBlock("Min Rating (0-5)", numMinRating, 115));
+
+            var btnSearch = new Button { Name = "btnSearch", Tag = "primary", Text = "Apply Filters", Size = new Size(135, 38), Margin = new Padding(0, 22, 8, 6) };
+            var btnReset = new Button { Text = "Reset", Size = new Size(90, 38), Margin = new Padding(0, 22, 8, 6) };
+            var btnDetails = new Button { Text = "View Details", Size = new Size(130, 38), Margin = new Padding(0, 22, 8, 6) };
+            var btnAddCart = new Button { Name = "btnAddCart", Tag = "primary", Text = "Add to Cart", Size = new Size(135, 38), Margin = new Padding(0, 22, 0, 6) };
 
             if (Session.CurrentUser?.Role != "Customer")
                 btnAddCart.Visible = false;
@@ -66,38 +92,32 @@ namespace Car___Bike_Reselling.Forms.Customer
             btnDetails.Click += (_, _) => ViewSelectedDetails();
             btnAddCart.Click += (_, _) => AddSelectedToCart();
 
-            lblCount = new Label { Text = "0 vehicles found", AutoSize = true, Font = new Font("Segoe UI", 9.5F, FontStyle.Bold), Location = new Point(16, 162) };
+            filterCard.Controls.AddRange(new Control[] { btnSearch, btnReset, btnDetails, btnAddCart });
 
-            dgv = new DataGridView { Location = new Point(16, 186), Size = new Size(970, 385) };
+            lblCount = new Label
+            {
+                Dock = DockStyle.Top,
+                Height = 32,
+                Text = "0 vehicles found",
+                Font = new Font("Segoe UI", 10F, FontStyle.Bold),
+                TextAlign = ContentAlignment.MiddleLeft
+            };
+
+            dgv = new DataGridView { Dock = DockStyle.Fill };
             dgv.CellDoubleClick += (_, _) => ViewSelectedDetails();
 
-            Controls.AddRange(new Control[] { lblTitle, btnSearch, btnReset, btnDetails, btnAddCart, lblCount, dgv });
+            Controls.Add(dgv);
+            Controls.Add(lblCount);
+            Controls.Add(filterCard);
+            Controls.Add(lblTitle);
         }
 
-        private ComboBox AddCombo(string label, int x, int y, int w, string[] items)
+        private static ComboBox CreateCombo(string[] items)
         {
-            Controls.Add(new Label { Text = label, AutoSize = true, Location = new Point(x, y) });
-            var cb = new ComboBox { Location = new Point(x, y + 20), Size = new Size(w, 26), DropDownStyle = ComboBoxStyle.DropDownList };
+            var cb = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
             cb.Items.AddRange(items);
             cb.SelectedIndex = 0;
-            Controls.Add(cb);
             return cb;
-        }
-
-        private TextBox AddText(string label, int x, int y, int w)
-        {
-            Controls.Add(new Label { Text = label, AutoSize = true, Location = new Point(x, y) });
-            var tb = new TextBox { Location = new Point(x, y + 20), Size = new Size(w, 26) };
-            Controls.Add(tb);
-            return tb;
-        }
-
-        private NumericUpDown AddNum(string label, int x, int y, int w, decimal min, decimal max, decimal val)
-        {
-            Controls.Add(new Label { Text = label, AutoSize = true, Location = new Point(x, y) });
-            var nud = new NumericUpDown { Location = new Point(x, y + 20), Size = new Size(w, 26), Minimum = min, Maximum = max, Value = val };
-            Controls.Add(nud);
-            return nud;
         }
 
         private void LoadBrands()

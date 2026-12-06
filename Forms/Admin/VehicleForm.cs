@@ -17,7 +17,7 @@ namespace Car___Bike_Reselling.Forms.Admin
         public VehicleForm()
         {
             BuildUi();
-            UiTheme.ApplyToForm(this);
+            Theme.ApplyTheme(this);
             LoadBrands();
             LoadVehicles();
         }
@@ -25,49 +25,82 @@ namespace Car___Bike_Reselling.Forms.Admin
         private void BuildUi()
         {
             Text = "Manage Franchise Vehicles";
-            Size = new Size(1020, 620);
+            Size = new Size(1020, 640);
 
-            var lblTitle = new Label { Text = "Vehicle Inventory (Own Franchise)", Font = new Font("Segoe UI", 14F, FontStyle.Bold), AutoSize = true, Location = new Point(16, 10) };
+            var lblTitle = new Label
+            {
+                Dock = DockStyle.Top,
+                Height = 40,
+                Text = "Vehicle Inventory (Own Franchise)",
+                Font = new Font("Segoe UI", 14F, FontStyle.Bold),
+                TextAlign = ContentAlignment.MiddleLeft
+            };
 
-            cmbType = AddCombo("Type", 16, 46, 100, new[] { "Car", "Bike" });
+            var formCard = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Top,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                WrapContents = true,
+                Padding = new Padding(12, 10, 12, 8),
+                Tag = "white"
+            };
+
+            cmbType = CreateCombo(new[] { "Car", "Bike" });
             cmbType.SelectedIndexChanged += (_, _) => LoadBrands();
+            cmbBrand = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
+            txtModel = new TextBox();
+            numYear = new NumericUpDown { Minimum = 1990, Maximum = 2100, Value = 2020 };
+            numPrice = new NumericUpDown { Minimum = 1000, Maximum = 100000000, Value = 500000 };
+            numMileage = new NumericUpDown { Minimum = 0, Maximum = 1000000, Value = 15000 };
+            cmbFuel = CreateCombo(new[] { "Petrol", "Octane", "Diesel", "Hybrid", "Electric", "CNG" });
+            cmbTrans = CreateCombo(new[] { "Automatic", "Manual", "CVT", "Semi-Automatic" });
+            txtColor = new TextBox();
+            cmbCond = CreateCombo(new[] { "Like New", "Good", "Used", "New", "Fair" });
+            txtRegNo = new TextBox();
+            cmbStatus = CreateCombo(new[] { "Available", "Reserved", "Sold" });
+            txtImageUrl = new TextBox();
+            txtDesc = new TextBox();
 
-            Controls.Add(new Label { Text = "Brand", AutoSize = true, Location = new Point(126, 46) });
-            cmbBrand = new ComboBox { Location = new Point(126, 66), Size = new Size(130, 26), DropDownStyle = ComboBoxStyle.DropDownList };
-            Controls.Add(cmbBrand);
+            formCard.Controls.Add(Theme.CreateFieldBlock("Type", cmbType, 95));
+            formCard.Controls.Add(Theme.CreateFieldBlock("Brand", cmbBrand, 130));
+            formCard.Controls.Add(Theme.CreateFieldBlock("Model", txtModel, 150));
+            formCard.Controls.Add(Theme.CreateFieldBlock("Year", numYear, 85));
+            formCard.Controls.Add(Theme.CreateFieldBlock("Price (BDT)", numPrice, 130));
+            formCard.Controls.Add(Theme.CreateFieldBlock("Mileage (km)", numMileage, 110));
+            formCard.Controls.Add(Theme.CreateFieldBlock("Fuel", cmbFuel, 105));
+            formCard.Controls.Add(Theme.CreateFieldBlock("Transmission", cmbTrans, 125));
+            formCard.Controls.Add(Theme.CreateFieldBlock("Color", txtColor, 110));
+            formCard.Controls.Add(Theme.CreateFieldBlock("Condition", cmbCond, 110));
+            formCard.Controls.Add(Theme.CreateFieldBlock("Registration No", txtRegNo, 175));
+            formCard.Controls.Add(Theme.CreateFieldBlock("Status", cmbStatus, 110));
+            formCard.Controls.Add(Theme.CreateFieldBlock("Image Path", txtImageUrl, 210));
 
-            txtModel = AddText("Model", 266, 46, 150);
-            numYear = AddNum("Year", 426, 46, 80, 1990, 2100, 2020);
-            numPrice = AddNum("Price (BDT)", 516, 46, 130, 1000, 100000000, 500000);
-            numMileage = AddNum("Mileage (km)", 656, 46, 110, 0, 1000000, 15000);
-            cmbFuel = AddCombo("Fuel", 776, 46, 100, new[] { "Petrol", "Octane", "Diesel", "Hybrid", "Electric", "CNG" });
-            cmbTrans = AddCombo("Transmission", 886, 46, 110, new[] { "Automatic", "Manual", "CVT", "Semi-Automatic" });
-
-            txtColor = AddText("Color", 16, 102, 110);
-            cmbCond = AddCombo("Condition", 136, 102, 110, new[] { "Like New", "Good", "Used", "New", "Fair" });
-            txtRegNo = AddText("Registration No", 256, 102, 150);
-            cmbStatus = AddCombo("Status", 416, 102, 110, new[] { "Available", "Reserved", "Sold" });
-            txtImageUrl = AddText("Image Path", 536, 102, 230);
-
-            var btnBrowse = new Button { Text = "Browse...", Size = new Size(85, 28), Location = new Point(772, 121) };
+            var btnBrowse = new Button { Text = "Browse...", Size = new Size(105, 38), Margin = new Padding(0, 22, 12, 6) };
             btnBrowse.Click += (_, _) =>
             {
                 using var ofd = new OpenFileDialog { Filter = "Images|*.jpg;*.jpeg;*.png;*.bmp" };
                 if (ofd.ShowDialog() == DialogResult.OK)
                     txtImageUrl.Text = ofd.FileName;
             };
+            formCard.Controls.Add(btnBrowse);
 
-            txtDesc = AddText("Description", 16, 156, 510);
+            formCard.Controls.Add(Theme.CreateFieldBlock("Description", txtDesc, 430));
 
-            var btnSave = new Button { Text = "Save Vehicle", Size = new Size(125, 32), Location = new Point(540, 172) };
-            var btnDelete = new Button { Text = "Delete (Soft)", Size = new Size(125, 32), Location = new Point(675, 172) };
-            var btnClear = new Button { Text = "New / Clear", Size = new Size(110, 32), Location = new Point(810, 172) };
+            var btnSave = new Button { Name = "btnSave", Tag = "primary", Text = "Save Vehicle", Size = new Size(140, 38), Margin = new Padding(0, 22, 10, 6) };
+            var btnDelete = new Button { Text = "Delete (Soft)", Size = new Size(140, 38), Margin = new Padding(0, 22, 10, 6) };
+            var btnClear = new Button { Text = "New / Clear", Size = new Size(125, 38), Margin = new Padding(0, 22, 0, 6) };
 
             btnSave.Click += (_, _) => Save();
             btnDelete.Click += (_, _) => SoftDelete();
             btnClear.Click += (_, _) => ClearForm();
+            formCard.Controls.Add(btnSave);
+            formCard.Controls.Add(btnDelete);
+            formCard.Controls.Add(btnClear);
 
-            dgv = new DataGridView { Location = new Point(16, 220), Size = new Size(980, 345) };
+            var spacer = new Panel { Dock = DockStyle.Top, Height = 12 };
+
+            dgv = new DataGridView { Dock = DockStyle.Fill };
             dgv.CellClick += (_, e) =>
             {
                 if (e.RowIndex < 0) return;
@@ -90,33 +123,18 @@ namespace Car___Bike_Reselling.Forms.Admin
                 txtDesc.Text = r.Cells["Description"].Value?.ToString() ?? "";
             };
 
-            Controls.AddRange(new Control[] { lblTitle, btnBrowse, btnSave, btnDelete, btnClear, dgv });
+            Controls.Add(dgv);
+            Controls.Add(spacer);
+            Controls.Add(formCard);
+            Controls.Add(lblTitle);
         }
 
-        private TextBox AddText(string label, int x, int y, int w)
+        private static ComboBox CreateCombo(string[] items)
         {
-            Controls.Add(new Label { Text = label, AutoSize = true, Location = new Point(x, y) });
-            var tb = new TextBox { Location = new Point(x, y + 20), Size = new Size(w, 26) };
-            Controls.Add(tb);
-            return tb;
-        }
-
-        private ComboBox AddCombo(string label, int x, int y, int w, string[] items)
-        {
-            Controls.Add(new Label { Text = label, AutoSize = true, Location = new Point(x, y) });
-            var cb = new ComboBox { Location = new Point(x, y + 20), Size = new Size(w, 26), DropDownStyle = ComboBoxStyle.DropDownList };
+            var cb = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
             cb.Items.AddRange(items);
             cb.SelectedIndex = 0;
-            Controls.Add(cb);
             return cb;
-        }
-
-        private NumericUpDown AddNum(string label, int x, int y, int w, decimal min, decimal max, decimal val)
-        {
-            Controls.Add(new Label { Text = label, AutoSize = true, Location = new Point(x, y) });
-            var nud = new NumericUpDown { Location = new Point(x, y + 20), Size = new Size(w, 26), Minimum = min, Maximum = max, Value = val };
-            Controls.Add(nud);
-            return nud;
         }
 
         private void LoadBrands()

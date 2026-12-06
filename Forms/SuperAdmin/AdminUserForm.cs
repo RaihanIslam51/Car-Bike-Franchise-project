@@ -14,43 +14,61 @@ namespace Car___Bike_Reselling.Forms.SuperAdmin
         public AdminUserForm()
         {
             BuildUi();
-            UiTheme.ApplyToForm(this);
+            Theme.ApplyTheme(this);
             LoadData();
         }
 
         private void BuildUi()
         {
             Text = "Manage Franchise Admins";
-            Size = new Size(940, 560);
+            Size = new Size(960, 580);
 
-            var lblTitle = new Label { Text = "Franchise Admin Accounts", Font = new Font("Segoe UI", 14F, FontStyle.Bold), AutoSize = true, Location = new Point(16, 12) };
+            var lblTitle = new Label
+            {
+                Dock = DockStyle.Top,
+                Height = 40,
+                Text = "Franchise Admin Accounts",
+                Font = new Font("Segoe UI", 14F, FontStyle.Bold),
+                TextAlign = ContentAlignment.MiddleLeft
+            };
 
-            txtName = AddInput("Full Name", 16, 50, 180);
-            txtEmail = AddInput("Email", 210, 50, 190);
-            txtPhone = AddInput("Phone", 414, 50, 130);
-            txtPassword = AddInput("Password", 558, 50, 140);
-            txtPassword.UseSystemPasswordChar = true;
+            var formCard = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Top,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                WrapContents = true,
+                Padding = new Padding(14, 12, 14, 8),
+                Tag = "white"
+            };
 
-            Controls.Add(new Label { Text = "Assign Franchise", AutoSize = true, Location = new Point(712, 50) });
-            cmbFranchise = new ComboBox { Location = new Point(712, 70), Size = new Size(200, 26), DropDownStyle = ComboBoxStyle.DropDownList };
-            Controls.Add(cmbFranchise);
+            txtName = new TextBox();
+            txtEmail = new TextBox();
+            txtPhone = new TextBox();
+            txtPassword = new TextBox { UseSystemPasswordChar = true };
+            cmbFranchise = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
 
-            var btnCreate = new Button { Text = "Create Admin", Size = new Size(140, 34), Location = new Point(16, 108) };
-            var btnToggle = new Button { Text = "Activate / Deactivate Selected", Size = new Size(210, 34), Location = new Point(170, 108) };
+            formCard.Controls.Add(Theme.CreateFieldBlock("Full Name", txtName, 175));
+            formCard.Controls.Add(Theme.CreateFieldBlock("Email", txtEmail, 195));
+            formCard.Controls.Add(Theme.CreateFieldBlock("Phone", txtPhone, 140));
+            formCard.Controls.Add(Theme.CreateFieldBlock("Password", txtPassword, 150));
+            formCard.Controls.Add(Theme.CreateFieldBlock("Assign Franchise", cmbFranchise, 210));
 
+            var btnCreate = new Button { Name = "btnCreate", Tag = "primary", Text = "Create Admin", Size = new Size(155, 38), Margin = new Padding(0, 22, 10, 6) };
+            var btnToggle = new Button { Text = "Activate / Deactivate Selected", Size = new Size(255, 38), Margin = new Padding(0, 22, 0, 6) };
             btnCreate.Click += (_, _) => CreateAdmin();
             btnToggle.Click += (_, _) => ToggleSelected();
+            formCard.Controls.Add(btnCreate);
+            formCard.Controls.Add(btnToggle);
 
-            dgv = new DataGridView { Location = new Point(16, 156), Size = new Size(896, 355) };
-            Controls.AddRange(new Control[] { lblTitle, btnCreate, btnToggle, dgv });
-        }
+            var spacer = new Panel { Dock = DockStyle.Top, Height = 12 };
 
-        private TextBox AddInput(string label, int x, int y, int w)
-        {
-            Controls.Add(new Label { Text = label, AutoSize = true, Location = new Point(x, y) });
-            var tb = new TextBox { Location = new Point(x, y + 20), Size = new Size(w, 26) };
-            Controls.Add(tb);
-            return tb;
+            dgv = new DataGridView { Dock = DockStyle.Fill };
+
+            Controls.Add(dgv);
+            Controls.Add(spacer);
+            Controls.Add(formCard);
+            Controls.Add(lblTitle);
         }
 
         private void LoadData()

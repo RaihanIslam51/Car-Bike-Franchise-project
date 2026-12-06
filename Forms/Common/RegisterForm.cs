@@ -15,37 +15,53 @@ namespace Car___Bike_Reselling.Forms.Common
         public RegisterForm()
         {
             BuildUi();
-            UiTheme.ApplyToForm(this);
+            Theme.ApplyTheme(this);
         }
 
         private void BuildUi()
         {
             Text = "Customer Registration";
-            Size = new Size(440, 440);
+            ClientSize = new Size(460, 560);
             StartPosition = FormStartPosition.CenterParent;
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
             MinimizeBox = false;
 
-            var header = new Panel { Dock = DockStyle.Top, Height = 56, Tag = "header" };
-            var lblHeader = new Label
+            var header = new Panel { Dock = DockStyle.Top, Height = 58, Padding = new Padding(24, 12, 24, 12), Tag = "header" };
+            header.Controls.Add(new Label
             {
+                Dock = DockStyle.Fill,
                 Text = "Create Customer Account",
-                Font = new Font("Segoe UI", 13F, FontStyle.Bold),
-                AutoSize = true,
-                Location = new Point(20, 15)
+                Font = new Font("Segoe UI", 13.5F, FontStyle.Bold),
+                TextAlign = ContentAlignment.MiddleLeft
+            });
+
+            var accentStripe = new Panel { Dock = DockStyle.Top, Height = 3, Tag = "accent" };
+
+            var body = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                FlowDirection = FlowDirection.TopDown,
+                WrapContents = false,
+                AutoScroll = true,
+                Padding = new Padding(24, 18, 24, 14)
             };
-            header.Controls.Add(lblHeader);
 
-            int y = 76;
-            txtName = AddField("Full Name", ref y);
-            txtEmail = AddField("Email", ref y);
-            txtPhone = AddField("Phone", ref y);
-            txtPassword = AddField("Password (min 6 chars)", ref y, isPassword: true);
-            txtConfirm = AddField("Confirm Password", ref y, isPassword: true);
+            txtName = new TextBox();
+            txtEmail = new TextBox();
+            txtPhone = new TextBox();
+            txtPassword = new TextBox { UseSystemPasswordChar = true };
+            txtConfirm = new TextBox { UseSystemPasswordChar = true };
 
-            var btnRegister = new Button { Text = "Register", Size = new Size(160, 38), Location = new Point(24, y + 10) };
-            var btnCancel = new Button { Text = "Cancel", Size = new Size(120, 38), Location = new Point(276, y + 10) };
+            body.Controls.Add(Theme.CreateFieldBlock("Full Name", txtName, 404, "bg"));
+            body.Controls.Add(Theme.CreateFieldBlock("Email", txtEmail, 404, "bg"));
+            body.Controls.Add(Theme.CreateFieldBlock("Phone", txtPhone, 404, "bg"));
+            body.Controls.Add(Theme.CreateFieldBlock("Password (min 6 chars)", txtPassword, 404, "bg"));
+            body.Controls.Add(Theme.CreateFieldBlock("Confirm Password", txtConfirm, 404, "bg"));
+
+            var bottomBar = new Panel { Dock = DockStyle.Bottom, Height = 68, Padding = new Padding(24, 14, 24, 14), Tag = "white" };
+            var btnRegister = new Button { Name = "btnRegister", Tag = "primary", Text = "Register", Dock = DockStyle.Left, Width = 175 };
+            var btnCancel = new Button { Text = "Cancel", Dock = DockStyle.Right, Width = 130 };
 
             btnRegister.Click += (_, _) =>
             {
@@ -74,24 +90,15 @@ namespace Car___Bike_Reselling.Forms.Common
             };
 
             btnCancel.Click += (_, _) => Close();
-            Controls.AddRange(new Control[] { header, btnRegister, btnCancel });
-            AcceptButton = btnRegister;
-        }
 
-        private TextBox AddField(string label, ref int y, bool isPassword = false)
-        {
-            var lbl = new Label { Text = label, AutoSize = true, Font = new Font("Segoe UI", 9.5F, FontStyle.Bold), Location = new Point(24, y) };
-            var txt = new TextBox
-            {
-                Location = new Point(24, y + 22),
-                Size = new Size(372, 26),
-                Font = new Font("Segoe UI", 10F),
-                UseSystemPasswordChar = isPassword
-            };
-            Controls.Add(lbl);
-            Controls.Add(txt);
-            y += 58;
-            return txt;
+            bottomBar.Controls.Add(btnRegister);
+            bottomBar.Controls.Add(btnCancel);
+
+            Controls.Add(body);
+            Controls.Add(bottomBar);
+            Controls.Add(accentStripe);
+            Controls.Add(header);
+            AcceptButton = btnRegister;
         }
     }
 }

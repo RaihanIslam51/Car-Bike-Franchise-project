@@ -1,6 +1,8 @@
 # Car & Bike Reselling Franchise Management System
 
-> A complete desktop **Franchise Management & E-Commerce Reselling System** built with **C# Windows Forms (.NET 10)**, **ADO.NET (`Microsoft.Data.SqlClient`)**, and **Microsoft SQL Server**, architected with a clean **3-Layer Architecture (UI → BLL → DAL)** and pre-loaded with a realistic **Bangladeshi Franchise Dataset** (`Dhaka`, `Chattogram`, `Sylhet`).
+> A complete desktop **Franchise Management & E-Commerce Reselling System** built with **C# Windows Forms (.NET 10)**, **ADO.NET (`Microsoft.Data.SqlClient`)**, and **Microsoft.Extensions.Configuration.Json** / **Microsoft SQL Server**, architected with a clean **3-Layer Architecture (UI → BLL → DAL)** and pre-loaded with a realistic **Bangladeshi Franchise Dataset** (`Dhaka`, `Chattogram`, `Sylhet`).
+
+*(সম্পূর্ণ বাংলা গাইডলাইনের জন্য দেখুন: [README.bn.md](README.bn.md))*
 
 ---
 

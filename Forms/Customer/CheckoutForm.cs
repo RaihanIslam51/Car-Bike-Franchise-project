@@ -14,51 +14,88 @@ namespace Car___Bike_Reselling.Forms.Customer
         public CheckoutForm()
         {
             BuildUi();
-            UiTheme.ApplyToForm(this);
+            Theme.ApplyTheme(this);
         }
 
         private void BuildUi()
         {
             Text = "Checkout";
-            Size = new Size(520, 400);
+            ClientSize = new Size(540, 470);
             StartPosition = FormStartPosition.CenterParent;
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
+            MinimizeBox = false;
 
-            var header = new Panel { Dock = DockStyle.Top, Height = 54, Tag = "header" };
-            header.Controls.Add(new Label { Text = "Checkout & Payment", Font = new Font("Segoe UI", 13F, FontStyle.Bold), AutoSize = true, Location = new Point(20, 14) });
+            var header = new Panel { Dock = DockStyle.Top, Height = 58, Padding = new Padding(22, 12, 22, 12), Tag = "header" };
+            header.Controls.Add(new Label
+            {
+                Dock = DockStyle.Fill,
+                Text = "Checkout & Payment",
+                Font = new Font("Segoe UI", 13.5F, FontStyle.Bold),
+                TextAlign = ContentAlignment.MiddleLeft
+            });
+
+            var accentStripe = new Panel { Dock = DockStyle.Top, Height = 3, Tag = "accent" };
 
             DataTable dt = _cartService.GetMyCart();
             decimal total = dt.AsEnumerable().Sum(r => Convert.ToDecimal(r["Price"]));
-            var lblSummary = new Label
+
+            var body = new FlowLayoutPanel
             {
-                Text = $"Items in Cart: {dt.Rows.Count}   |   Total Payable: {total:N0} BDT",
-                Font = new Font("Segoe UI", 10.5F, FontStyle.Bold),
-                AutoSize = true,
-                Location = new Point(20, 70)
+                Dock = DockStyle.Fill,
+                FlowDirection = FlowDirection.TopDown,
+                WrapContents = false,
+                AutoScroll = true,
+                Padding = new Padding(22, 18, 22, 14)
             };
 
-            var lblAddr = new Label { Text = "Delivery / Shipping Address", AutoSize = true, Location = new Point(20, 106) };
-            txtAddress = new TextBox { Location = new Point(20, 128), Size = new Size(460, 56), Multiline = true };
+            var summaryCard = new Panel { Size = new Size(488, 44), Padding = new Padding(12, 10, 12, 10), Margin = new Padding(0, 0, 0, 16), Tag = "white" };
+            summaryCard.Controls.Add(new Label
+            {
+                Dock = DockStyle.Fill,
+                Text = $"Items in Cart: {dt.Rows.Count}   |   Total Payable: {total:N0} BDT",
+                Font = new Font("Segoe UI", 10.5F, FontStyle.Bold),
+                TextAlign = ContentAlignment.MiddleLeft
+            });
 
-            var lblPay = new Label { Text = "Payment Method", AutoSize = true, Font = new Font("Segoe UI", 9.5F, FontStyle.Bold), Location = new Point(20, 198) };
-            rbCod = new RadioButton { Text = "Cash on Delivery (COD)", Location = new Point(20, 224), AutoSize = true, Checked = true };
-            rbBank = new RadioButton { Text = "Bank Transfer", Location = new Point(220, 224), AutoSize = true };
-            rbCard = new RadioButton { Text = "Card (Simulated)", Location = new Point(20, 252), AutoSize = true };
-            rbBkash = new RadioButton { Text = "bKash (Simulated)", Location = new Point(220, 252), AutoSize = true };
-            rbNagad = new RadioButton { Text = "Nagad (Simulated)", Location = new Point(20, 280), AutoSize = true };
+            var lblAddr = new Label { Text = "Delivery / Shipping Address", AutoSize = true, Font = new Font("Segoe UI", 9.5F, FontStyle.Bold), Margin = new Padding(0, 0, 0, 6) };
+            txtAddress = new TextBox { Size = new Size(488, 70), Multiline = true, Margin = new Padding(0, 0, 0, 16) };
 
-            var btnPlace = new Button { Text = "Place Order", Size = new Size(160, 38), Location = new Point(20, 314) };
-            var btnCancel = new Button { Text = "Cancel", Size = new Size(110, 38), Location = new Point(370, 314) };
+            var lblPay = new Label { Text = "Payment Method", AutoSize = true, Font = new Font("Segoe UI", 9.5F, FontStyle.Bold), Margin = new Padding(0, 0, 0, 8) };
+
+            var payCard = new Panel { Size = new Size(488, 106), Padding = new Padding(14, 10, 14, 10), Tag = "white" };
+            var payGrid = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 3, Tag = "white" };
+            payGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+            payGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+
+            rbCod = new RadioButton { Text = "Cash on Delivery (COD)", AutoSize = true, Checked = true };
+            rbBank = new RadioButton { Text = "Bank Transfer", AutoSize = true };
+            rbCard = new RadioButton { Text = "Card (Simulated)", AutoSize = true };
+            rbBkash = new RadioButton { Text = "bKash (Simulated)", AutoSize = true };
+            rbNagad = new RadioButton { Text = "Nagad (Simulated)", AutoSize = true };
+
+            payGrid.Controls.Add(rbCod, 0, 0);
+            payGrid.Controls.Add(rbBank, 1, 0);
+            payGrid.Controls.Add(rbCard, 0, 1);
+            payGrid.Controls.Add(rbBkash, 1, 1);
+            payGrid.Controls.Add(rbNagad, 0, 2);
+            payCard.Controls.Add(payGrid);
+
+            body.Controls.AddRange(new Control[] { summaryCard, lblAddr, txtAddress, lblPay, payCard });
+
+            var bottomBar = new Panel { Dock = DockStyle.Bottom, Height = 68, Padding = new Padding(22, 14, 22, 14), Tag = "white" };
+            var btnPlace = new Button { Name = "btnPlace", Tag = "primary", Text = "Place Order", Dock = DockStyle.Left, Width = 175 };
+            var btnCancel = new Button { Text = "Cancel", Dock = DockStyle.Right, Width = 125 };
 
             btnPlace.Click += (_, _) => PlaceOrder(total);
             btnCancel.Click += (_, _) => Close();
+            bottomBar.Controls.Add(btnPlace);
+            bottomBar.Controls.Add(btnCancel);
 
-            Controls.AddRange(new Control[]
-            {
-                header, lblSummary, lblAddr, txtAddress, lblPay,
-                rbCod, rbBank, rbCard, rbBkash, rbNagad, btnPlace, btnCancel
-            });
+            Controls.Add(body);
+            Controls.Add(bottomBar);
+            Controls.Add(accentStripe);
+            Controls.Add(header);
         }
 
         private void PlaceOrder(decimal total)

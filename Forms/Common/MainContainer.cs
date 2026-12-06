@@ -9,12 +9,14 @@ namespace Car___Bike_Reselling.Forms.Common
     public class MainContainer : Form
     {
         private Panel sidebar = null!;
+        private FlowLayoutPanel menuStack = null!;
         private Panel contentPanel = null!;
         private Form? _activeForm;
 
         public MainContainer()
         {
             BuildUi();
+            Theme.ApplyTheme(this);
             LoadDefaultHome();
         }
 
@@ -22,40 +24,70 @@ namespace Car___Bike_Reselling.Forms.Common
         {
             var user = Session.CurrentUser!;
             Text = $"Car & Bike Reselling Franchise Management System - {user.Role}";
-            Size = new Size(1240, 720);
+            Size = new Size(1280, 760);
+            MinimumSize = new Size(1024, 650);
             StartPosition = FormStartPosition.CenterScreen;
-            BackColor = UiTheme.BackgroundColor;
-            ForeColor = UiTheme.TextColor;
 
-            var topBar = new Panel { Dock = DockStyle.Top, Height = 54, Tag = "header" };
-            topBar.Controls.Add(new Label
+            var topBar = new Panel
             {
-                Text = $"Car & Bike Reselling  |  {user.FullName} ({user.Role})",
-                Font = new Font("Segoe UI", 12.5F, FontStyle.Bold),
-                AutoSize = true,
-                Location = new Point(16, 15)
-            });
+                Dock = DockStyle.Top,
+                Height = 60,
+                Padding = new Padding(16, 10, 16, 10),
+                Tag = "header"
+            };
 
-            var btnProfile = new Button { Text = "Profile", Size = new Size(90, 32), Anchor = AnchorStyles.Top | AnchorStyles.Right, Location = new Point(1020, 11) };
-            var btnLogout = new Button { Text = "Logout", Size = new Size(90, 32), Anchor = AnchorStyles.Top | AnchorStyles.Right, Location = new Point(1120, 11) };
+            var rightActions = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Right,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                WrapContents = false,
+                FlowDirection = FlowDirection.LeftToRight,
+                Tag = "header"
+            };
+
+            var btnProfile = new Button { Name = "btnProfile", Text = "Profile", Size = new Size(100, 38), Margin = new Padding(0, 0, 10, 0) };
+            var btnLogout = new Button { Name = "btnLogout", Tag = "primary", Text = "Logout", Size = new Size(100, 38), Margin = new Padding(0) };
             btnProfile.Click += (_, _) => { using var pf = new ProfileForm(); pf.ShowDialog(this); };
             btnLogout.Click += (_, _) => Close();
-            topBar.Controls.Add(btnProfile);
-            topBar.Controls.Add(btnLogout);
-            UiTheme.StyleHeaderPanel(topBar);
+            rightActions.Controls.AddRange(new Control[] { btnProfile, btnLogout });
+
+            var lblHeaderTitle = new Label
+            {
+                Dock = DockStyle.Fill,
+                Text = $"Car & Bike Reselling  |  {user.FullName} ({user.Role})",
+                Font = new Font("Segoe UI", 12.5F, FontStyle.Bold),
+                TextAlign = ContentAlignment.MiddleLeft,
+                AutoEllipsis = true
+            };
+
+            topBar.Controls.Add(lblHeaderTitle);
+            topBar.Controls.Add(rightActions);
 
             sidebar = new Panel
             {
                 Dock = DockStyle.Left,
-                Width = 210,
-                BackColor = UiTheme.BackgroundColor,
-                BorderStyle = BorderStyle.FixedSingle
+                Width = 240,
+                Padding = new Padding(12, 16, 12, 16),
+                AutoScroll = true,
+                Tag = "white"
             };
+
+            menuStack = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Top,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                FlowDirection = FlowDirection.TopDown,
+                WrapContents = false,
+                Tag = "white"
+            };
+            sidebar.Controls.Add(menuStack);
 
             contentPanel = new Panel
             {
                 Dock = DockStyle.Fill,
-                BackColor = UiTheme.BackgroundColor
+                Padding = new Padding(16)
             };
 
             BuildRoleMenu(user.Role);
@@ -67,48 +99,43 @@ namespace Car___Bike_Reselling.Forms.Common
 
         private void BuildRoleMenu(string role)
         {
-            int y = 16;
             if (role == "SuperAdmin")
             {
-                AddMenuButton("Dashboard", ref y, () => OpenChild(new SADashboardForm()));
-                AddMenuButton("Franchises", ref y, () => OpenChild(new FranchiseForm()));
-                AddMenuButton("Franchise Admins", ref y, () => OpenChild(new AdminUserForm()));
-                AddMenuButton("Vehicle Brands", ref y, () => OpenChild(new BrandForm()));
-                AddMenuButton("Browse Vehicles", ref y, () => OpenChild(new BrowseForm()));
-                AddMenuButton("Orders & Reviews", ref y, () => OpenChild(new OrderManageForm()));
-                AddMenuButton("Reports (CSV)", ref y, () => OpenChild(new ReportViewerForm()));
+                AddMenuButton("Dashboard", () => OpenChild(new SADashboardForm()));
+                AddMenuButton("Franchises", () => OpenChild(new FranchiseForm()));
+                AddMenuButton("Franchise Admins", () => OpenChild(new AdminUserForm()));
+                AddMenuButton("Vehicle Brands", () => OpenChild(new BrandForm()));
+                AddMenuButton("Browse Vehicles", () => OpenChild(new BrowseForm()));
+                AddMenuButton("Orders & Reviews", () => OpenChild(new OrderManageForm()));
+                AddMenuButton("Reports (CSV)", () => OpenChild(new ReportViewerForm()));
             }
             else if (role == "Admin")
             {
-                AddMenuButton("Dashboard", ref y, () => OpenChild(new AdminDashboard()));
-                AddMenuButton("Manage Vehicles", ref y, () => OpenChild(new VehicleForm()));
-                AddMenuButton("Orders & Reviews", ref y, () => OpenChild(new OrderManageForm()));
-                AddMenuButton("Browse Vehicles", ref y, () => OpenChild(new BrowseForm()));
-                AddMenuButton("Reports (CSV)", ref y, () => OpenChild(new ReportViewerForm()));
+                AddMenuButton("Dashboard", () => OpenChild(new AdminDashboard()));
+                AddMenuButton("Manage Vehicles", () => OpenChild(new VehicleForm()));
+                AddMenuButton("Orders & Reviews", () => OpenChild(new OrderManageForm()));
+                AddMenuButton("Browse Vehicles", () => OpenChild(new BrowseForm()));
+                AddMenuButton("Reports (CSV)", () => OpenChild(new ReportViewerForm()));
             }
             else
             {
-                AddMenuButton("Browse Vehicles", ref y, () => OpenChild(new BrowseForm()));
-                AddMenuButton("My Cart", ref y, () => OpenChild(new CartForm()));
-                AddMenuButton("My Orders", ref y, () => OpenChild(new MyOrdersForm()));
+                AddMenuButton("Browse Vehicles", () => OpenChild(new BrowseForm()));
+                AddMenuButton("My Cart", () => OpenChild(new CartForm()));
+                AddMenuButton("My Orders", () => OpenChild(new MyOrdersForm()));
             }
         }
 
-        private void AddMenuButton(string text, ref int y, Action onClick)
+        private void AddMenuButton(string text, Action onClick)
         {
             var btn = new Button
             {
                 Text = text,
-                Location = new Point(12, y),
-                Size = new Size(184, 38),
-                Font = new Font("Segoe UI", 10F, FontStyle.Bold),
-                TextAlign = ContentAlignment.MiddleLeft,
-                Padding = new Padding(10, 0, 0, 0)
+                Tag = "sidebar",
+                Size = new Size(214, 42),
+                Margin = new Padding(0, 0, 0, 8)
             };
-            UiTheme.StyleButton(btn);
             btn.Click += (_, _) => onClick();
-            sidebar.Controls.Add(btn);
-            y += 46;
+            menuStack.Controls.Add(btn);
         }
 
         private void LoadDefaultHome()

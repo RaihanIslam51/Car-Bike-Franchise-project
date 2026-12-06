@@ -13,22 +13,51 @@ namespace Car___Bike_Reselling.Forms.Customer
         public CartForm()
         {
             BuildUi();
-            UiTheme.ApplyToForm(this);
+            Theme.ApplyTheme(this);
             LoadCart();
         }
 
         private void BuildUi()
         {
             Text = "My Shopping Cart";
-            Size = new Size(880, 520);
+            Size = new Size(900, 540);
 
-            var lblTitle = new Label { Text = "My Cart", Font = new Font("Segoe UI", 14F, FontStyle.Bold), AutoSize = true, Location = new Point(16, 12) };
-            dgv = new DataGridView { Location = new Point(16, 52), Size = new Size(832, 355) };
+            var lblTitle = new Label
+            {
+                Dock = DockStyle.Top,
+                Height = 40,
+                Text = "My Cart",
+                Font = new Font("Segoe UI", 14F, FontStyle.Bold),
+                TextAlign = ContentAlignment.MiddleLeft
+            };
 
-            lblTotal = new Label { Text = "Total: 0 BDT", Font = new Font("Segoe UI", 12F, FontStyle.Bold), AutoSize = true, Location = new Point(16, 426) };
+            var bottomBar = new Panel
+            {
+                Dock = DockStyle.Bottom,
+                Height = 58,
+                Padding = new Padding(14, 10, 14, 10),
+                Tag = "white"
+            };
 
-            var btnRemove = new Button { Text = "Remove Selected", Size = new Size(150, 36), Location = new Point(510, 420) };
-            var btnCheckout = new Button { Text = "Proceed to Checkout", Size = new Size(175, 36), Location = new Point(673, 420) };
+            lblTotal = new Label
+            {
+                Dock = DockStyle.Fill,
+                Text = "Total: 0 BDT",
+                Font = new Font("Segoe UI", 12F, FontStyle.Bold),
+                TextAlign = ContentAlignment.MiddleLeft
+            };
+
+            var actionBar = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Right,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                WrapContents = false,
+                Tag = "white"
+            };
+
+            var btnRemove = new Button { Text = "Remove Selected", Size = new Size(170, 38), Margin = new Padding(0, 0, 12, 0) };
+            var btnCheckout = new Button { Name = "btnCheckout", Tag = "primary", Text = "Proceed to Checkout", Size = new Size(210, 38), Margin = new Padding(0) };
 
             btnRemove.Click += (_, _) =>
             {
@@ -50,7 +79,18 @@ namespace Car___Bike_Reselling.Forms.Customer
                 LoadCart();
             };
 
-            Controls.AddRange(new Control[] { lblTitle, dgv, lblTotal, btnRemove, btnCheckout });
+            actionBar.Controls.AddRange(new Control[] { btnRemove, btnCheckout });
+            bottomBar.Controls.Add(lblTotal);
+            bottomBar.Controls.Add(actionBar);
+
+            var spacer = new Panel { Dock = DockStyle.Bottom, Height = 10 };
+
+            dgv = new DataGridView { Dock = DockStyle.Fill };
+
+            Controls.Add(dgv);
+            Controls.Add(spacer);
+            Controls.Add(bottomBar);
+            Controls.Add(lblTitle);
         }
 
         private void LoadCart()

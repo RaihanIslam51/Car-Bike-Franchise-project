@@ -13,29 +13,72 @@ namespace Car___Bike_Reselling.Forms.Customer
         public MyOrdersForm()
         {
             BuildUi();
-            UiTheme.ApplyToForm(this);
+            Theme.ApplyTheme(this);
             LoadOrders();
         }
 
         private void BuildUi()
         {
             Text = "My Orders";
-            Size = new Size(940, 560);
+            Size = new Size(940, 580);
 
-            var lblTitle = new Label { Text = "My Order History", Font = new Font("Segoe UI", 14F, FontStyle.Bold), AutoSize = true, Location = new Point(16, 12) };
-            var btnRefresh = new Button { Text = "Refresh", Size = new Size(95, 32), Location = new Point(820, 10) };
+            var headerBar = new Panel { Dock = DockStyle.Top, Height = 46, Padding = new Padding(0, 0, 0, 8) };
+            var lblTitle = new Label
+            {
+                Dock = DockStyle.Fill,
+                Text = "My Order History",
+                Font = new Font("Segoe UI", 14F, FontStyle.Bold),
+                TextAlign = ContentAlignment.MiddleLeft
+            };
+            var btnRefresh = new Button { Text = "Refresh", Dock = DockStyle.Right, Width = 115 };
             btnRefresh.Click += (_, _) => LoadOrders();
+            headerBar.Controls.Add(lblTitle);
+            headerBar.Controls.Add(btnRefresh);
 
-            dgvOrders = new DataGridView { Location = new Point(16, 52), Size = new Size(900, 220) };
+            var bottomBar = new Panel { Dock = DockStyle.Bottom, Height = 52, Padding = new Padding(0, 10, 0, 0) };
+            var btnReview = new Button
+            {
+                Name = "btnReview",
+                Tag = "primary",
+                Text = "Write / Edit Review for Selected Vehicle",
+                Dock = DockStyle.Left,
+                Width = 350
+            };
+            btnReview.Click += (_, _) => OpenReview();
+            bottomBar.Controls.Add(btnReview);
+
+            var splitGrid = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                ColumnCount = 1,
+                RowCount = 3
+            };
+            splitGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            splitGrid.RowStyles.Add(new RowStyle(SizeType.Percent, 55F));
+            splitGrid.RowStyles.Add(new RowStyle(SizeType.Absolute, 34));
+            splitGrid.RowStyles.Add(new RowStyle(SizeType.Percent, 45F));
+
+            dgvOrders = new DataGridView { Dock = DockStyle.Fill };
             dgvOrders.SelectionChanged += (_, _) => LoadItems();
 
-            var lblItems = new Label { Text = "Order Items (Select an item from a Delivered order to review)", Font = new Font("Segoe UI", 10.5F, FontStyle.Bold), AutoSize = true, Location = new Point(16, 286) };
-            dgvItems = new DataGridView { Location = new Point(16, 312), Size = new Size(900, 155) };
+            var lblItems = new Label
+            {
+                Dock = DockStyle.Fill,
+                Text = "Order Items (Select an item from a Delivered order to review)",
+                Font = new Font("Segoe UI", 10.5F, FontStyle.Bold),
+                TextAlign = ContentAlignment.BottomLeft,
+                Padding = new Padding(0, 6, 0, 4)
+            };
 
-            var btnReview = new Button { Text = "Write / Edit Review for Selected Vehicle", Size = new Size(270, 36), Location = new Point(16, 478) };
-            btnReview.Click += (_, _) => OpenReview();
+            dgvItems = new DataGridView { Dock = DockStyle.Fill };
 
-            Controls.AddRange(new Control[] { lblTitle, btnRefresh, dgvOrders, lblItems, dgvItems, btnReview });
+            splitGrid.Controls.Add(dgvOrders, 0, 0);
+            splitGrid.Controls.Add(lblItems, 0, 1);
+            splitGrid.Controls.Add(dgvItems, 0, 2);
+
+            Controls.Add(splitGrid);
+            Controls.Add(bottomBar);
+            Controls.Add(headerBar);
         }
 
         private void LoadOrders()

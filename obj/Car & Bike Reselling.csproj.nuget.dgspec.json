@@ -60,6 +60,10 @@
             "Microsoft.Extensions.Configuration.Json": {
               "target": "Package",
               "version": "[11.0.0, )"
+            },
+            "WinForms.DataVisualization": {
+              "target": "Package",
+              "version": "[1.10.2, )"
             }
           },
           "imports": [

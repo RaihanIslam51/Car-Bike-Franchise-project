@@ -72,3 +72,6 @@ C:\Users\Raihan\source\repos\Car & Bike Reselling\Car & Bike Reselling\bin\Debug
 C:\Users\Raihan\source\repos\Car & Bike Reselling\Car & Bike Reselling\bin\Debug\net10.0-windows\runtimes\win-x86\native\Microsoft.Data.SqlClient.SNI.dll
 C:\Users\Raihan\source\repos\Car & Bike Reselling\Car & Bike Reselling\bin\Debug\net10.0-windows\runtimes\browser\lib\net10.0\System.Text.Encodings.Web.dll
 C:\Users\Raihan\source\repos\Car & Bike Reselling\Car & Bike Reselling\obj\Debug\net10.0-windows\Car & Bike Reselling.csproj.AssemblyReference.cache
+C:\Users\Raihan\source\repos\Car & Bike Reselling\Car & Bike Reselling\obj\Debug\net10.0-windows\Car & Bike Reselling.sourcelink.json
+C:\Users\Raihan\source\repos\Car & Bike Reselling\Car & Bike Reselling\bin\Debug\net10.0-windows\WinForms.DataVisualization.Utilities.dll
+C:\Users\Raihan\source\repos\Car & Bike Reselling\Car & Bike Reselling\bin\Debug\net10.0-windows\WinForms.DataVisualization.dll
