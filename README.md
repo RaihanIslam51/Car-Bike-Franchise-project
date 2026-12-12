@@ -135,12 +135,6 @@ flowchart TD
     RevS --> Repos
     RepS --> Repos
 
-    Repos --> Helper
-    Helper --> Tables
-    Helper --> Proc
-    UI -.-> Shared
-    BLL -.-> Shared
-    DAL -.-> Models
 ```
 
 ### Architectural Layer Responsibilities

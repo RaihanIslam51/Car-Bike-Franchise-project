@@ -68,5 +68,10 @@ namespace Car___Bike_Reselling
             using var testForm = new DatabaseTestForm();
             testForm.ShowDialog(this);
         }
+
+        private void Login_Load(object sender, EventArgs e)
+        {
+
+        }
     }
 }
